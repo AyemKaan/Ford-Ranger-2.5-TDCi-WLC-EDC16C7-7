@@ -1,0 +1,14 @@
+# Private KTAG backup / immobilizer & VIN EEPROM data (DO NOT PUBLISH)
+backup
+backup.EPR
+
+# Third-party reference DAMOS archives & local Turkish report
+**/Referans_DAMOS/
+Stage1Plus_Popcorn4500_EGRoff/TUNING_MAP_RAPORU.md
+
+# Scratch & OS files
+*.py
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
