@@ -1,4 +1,4 @@
-# Ford Ranger 2.5 TDCi — Stage 1 Plus + Popcorn (4500 RPM) + EGR Delete Technical Calibration Report (Rev 3)
+# Ford Ranger 2.5 TDCi — Stage 1 Plus + Popcorn (4500 RPM SVRL Hardcut) + EGR Delete Technical Calibration Report (Rev 4)
 
 ## 1. Vehicle, ECU, and File Identification
 
@@ -12,10 +12,10 @@
 | **Modified Flash (Checksum Corrected — KTAG BDM Ready)** | `Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS` (`1,048,576` bytes) |
 | **Modified Flash (Raw / Unchecksummed)** | `Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_NOCHK.FLS` (`1,048,576` bytes) |
 | **SHA256 (`backup.FLS`)** | `7867BE5D8218C8BF8F5D0B4B3CC34007091E75C36A867ACE04E6D89C79B2B851` |
-| **SHA256 (`_CHK.FLS` — Flash This)** | `CA89BD565BC4096B4618556D75BEFC0A3B51472E7F688AB7C6881118D21A1A43` |
-| **SHA256 (`_NOCHK.FLS`)** | `5F768A41FB522F75697A368EEE026236635C49F41E64F78EB27D4DDB91F42D1C` |
-| **Checksum Update (`0x0FDFFC`)** | `0xEBC2078C` → **`0x46C78F0F`** (`BlockCheck` + `MoCROM` = `0xCAFEAFFE` PASS) |
-| **Total Modified Bytes (`_CHK.FLS`)** | `5,666` bytes (`5,662` calibration + `4` checksum bytes; **0** stray bytes) |
+| **SHA256 (`_CHK.FLS` — Flash This)** | `8DE0D78E4ADAAFF97F2889AF420F01007AA7F74BE9B603D4753428FEF429A3A2` |
+| **SHA256 (`_NOCHK.FLS`)** | `7EF0A981DED5AD4828051D7E9A3BEE90E3C3474034FC9FDC97D5BEEFA6ACBCFE` |
+| **Checksum Update (`0x0FDFFC`)** | `0xEBC2078C` → **`0x28647D8F`** (`BlockCheck` + `MoCROM` = `0xCAFEAFFE` PASS) |
+| **Total Modified Bytes (`_CHK.FLS`)** | `5,647` bytes (`5,643` calibration + `4` checksum bytes; **0** stray bytes) |
 | **Target Power / Torque** | **Stage 1 Plus:** ~175–180 PS / ~400–410 Nm |
 
 ---
@@ -31,7 +31,7 @@ Because no exact `P382` / `1037500027` `.a2l` project exists in the reference ar
 
 2. **Direct PowerPC Machine-Code Disassembly (`backup.FLS` + `backup.MPC`):**
    - Extracted the complete 260-entry Bosch module pointer table (`FLS:0x000058..0x000464`, indexed via `r15` = `0xFFFF0000` + `0x800058` / `0x8C0000` base).
-   - Disassembled `EngPrt` torque/IQ limiting (`MPC:0x03D8D0..0x03DC18`), `FlMng` smoke limiter division (`MPC:0x03FBE4..0x03FF60`), `PCR_DevPos` (`FLS:0x809BC0..0x80A6DC`), `EGR` hysteresis control (`FLS:0x80BCF0..0x80C120`), `Rail` selection/limiting (`MPC:0x04EE88..0x050D00`), `Main SOI` selection & clamping (`MPC:0x0432CC..0x043BA8`), and `DSM` DTC/FID tables (`FLS:0x804440..0x8044B0`, `MPC:0x036000..0x0360B0`).
+   - Disassembled `EngPrt` torque/IQ limiting and `SVRL` (`MPC:0x03D888..0x03DC18` → `FLS:0x8190E8..0x819114` → `MPC:0x04704C` / `0x047FE0`), `DrvFlt` / `CoEng` torque-shaping paths (`MPC:0x02D10C..0x02DC64` / `MPC:0x0320DC..0x032308`), `FlMng` smoke limiter division (`MPC:0x03FBE4..0x03FF60`), `PCR_DevPos` (`FLS:0x809BC0..0x80A6DC`), `EGR` hysteresis control (`FLS:0x80BCF0..0x80C120`), `Rail` selection/limiting (`MPC:0x04EE88..0x050D00`), `Main SOI` selection & clamping (`MPC:0x0432CC..0x043BA8`), and `DSM` DTC/FID tables (`FLS:0x804440..0x8044B0`, `MPC:0x036000..0x0360B0`).
 
 ---
 
@@ -58,20 +58,27 @@ This Euro 4 calibration (`1037500027P382_v95`) has **no factory DPF (Diesel Part
 
 ---
 
-### 4.2 Torque / Injection Limiters & Popcorn Hardcut (`4500 -> 4501 RPM` Vertical Wall)
-Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis interpolation routine (`MPC:0x0554B0`) linearly interpolates between adjacent breakpoints. Tightening the rev-limit breakpoint step from `4500 -> 4510` to **`4500 -> 4501 RPM`** creates a 1-RPM vertical cutoff wall so every over-rev triggers a full `0 mm³` cut instead of hovering on an interpolated mid-fuel point. In Rev 3, the cold-engine warm-up curve (`0x0CA648`) was restored to stock and the `4500 RPM` popcorn load was lowered to `52.00 mm³` for improved mechanical durability:
+### 4.2 Torque / Injection Limiters & True Bosch EDC16 `SVRL` Popcorn (`0x0CA5E0 = 4500 RPM`)
+PowerPC disassembly of `DrvFlt` (`MPC:0x02D10C..0x02DC64`) and `CoEng` overrun logic (`MPC:0x0320DC..0x032308`) proved why torque-limiter-only popcorn cuts feel soft: when torque drops to `0`, `DrvFlt` filters fueling through time constant `0x0C6AE6 = 328` (with torque-limiter step-freeze disabled at `0x0C6254 = 0x00`), while `CoEng_trqOffsLim_C` (`0x0C7492 = +50`, `+5.0 mm³`) and the overrun delay timers (`0x0C746A..0x0C7490`) cushion the cut.
 
-| Map | Header / Axis / Z Address | Size | Unit | Modification |
+**Rev 4 switches Popcorn 4500 RPM to the true Bosch EDC16 Single Value Rev Limiter (`SVRL`, `EngPrt_nOvrSpd_C`) paired with a flat `4500..4700 RPM` fuel shelf:**
+- **`0x0CA5E0` (`EngPrt_nOvrSpd_C`, `5100 → 4500 RPM`):** `MPC:0x03D888..0x03D8B0` directly compares `RPM > 0x0CA5E0` (zero hysteresis, zero delay) and triggers `FLS:0x8190E8..0x819114`, where enable bit 11 (`0x0C7388`) and `CoEng_stShOffOvrSpd_C` (`0x0C73C4 = 0x03`) are factory active.
+- **Instant Reversible Hardcut, Zero DTCs:** Bit 1 (`MPC:0x04704C`) zeros main, pilot, and post IQ (`0.00 mm³`) and bit 0 (`MPC:0x047FE0` / `0x0480D4`) zeros injector duration (`0 µs`) in one cycle — completely bypassing `DrvFlt` and `CoEng` overrun damping. Bit 2 (`MPC:0x04E6C0`, PCV/rail dump) is **not** set in `0x03`, keeping rail pressure charged for instant recovery, and the shutoff is purely reversible with zero DTCs logged.
+- **Flat `4500..4700 RPM` Fuel Shelf & Stock Cold Curve (`0x0CA648`):** Keeping `0x0CA69A` at `52.00 mm³` (`0x0CA7E0` / `0x0CA2CE` at `57.0 mm³`) across `4500..4700 RPM` keeps `DrvFlt` charged during `4500–4550 RPM` bounces for crisp `0 ↔ 52.00 mm³` combustion pulses (`4900..5000 RPM = 0` failsafe preserved). Cold-engine curve `0x0CA648` is restored **100% factory stock** (`backup.FLS` verbatim) since `0x0CA5E0 = 4500` enforces the cold over-rev cut too.
+
+| Map | Header / Axis / Z Address | Size | Unit | Modification (Rev 4) |
 | :--- | :--- | :---: | :---: | :--- |
+| **SVRL (`EngPrt_nOvrSpd_C`)** | `0x0CA5E0` (Scalar) | `1x1` | `RPM` | `5100` → **`4500 RPM`** (instant reversible hardcut, 0 DTC, rail stays pressurized). |
 | **Ceiling IQ Limiter** | `0x0CA5E2` / Z: `0x0CA616` | `1x25` | `0.01 mm³/str` | All `10000` (`100.00`) cells → **`11000`** (`110.00 mm³/str`). |
-| **Main Net IQ Limiter (`EngPrt_qLim_CUR`)** | `0x0CA69A` / X: `0x0CA69C` / Z: `0x0CA6CE` | `1x25` | `0.01 mm³/str` | Peak `8270 → 9750` (`97.50 mm³/str`), `3500 RPM`: `7660 → 9150`, `4250 RPM`: `5100 → 6800`. X-axis `[4500, 4700, 4900, 4910, 5000]` → **`[4500, 4501, 4700, 4900, 5000]`**. `4500 RPM = 5200` (`52.00 mm³`), **`4501..5000 RPM = 0`**. |
-| **Cold-Start / Warm-Up Protection Limiter** | `0x0CA648` / X: `0x0CA64A` / Z: `0x0CA672` | `1x20` | `0.01 mm³/str` | Verified via `MPC:0x03D8E8` / `FLS:0x823FC0` as the `< 70 °C` (`0x0CA846 = 3431` + 60 s timer `0x0CA712 = 6000`) warm-up limiter. **`750..4500 RPM` load curve kept 100% factory stock (`9179..3817`)**; only tail axis `[4500, 4700, 4900]` → **`[4500, 4501, 4900]`** and **`4501..4900 RPM = 0`**. |
-| **Gross IQ Limiters (`EngPrt_trqNLim_CUR` & `Eng_trqSpd_CUR`)** | `0x0CA7E0` (X: `0x0CA7E2`, Z: `0x0CA814`) & `0x0CA2CE` (X: `0x0CA2D0`, Z: `0x0CA302`) | `1x25` (2×) | `0.1 mm³/str` | Peak `877 → 1025` (`102.5 mm³/str`), `3500 RPM`: `816 → 965`, `4250 RPM`: `560 → 730`. X-axis tail **`[4500, 4501, 4700, 4900, 5000]`**. `4500 RPM = 570` (`57.0 mm³`), **`4501..5000 RPM = 0`**. |
+| **Main Net IQ Limiter (`EngPrt_qLim_CUR`)** | `0x0CA69A` / X: `0x0CA69C` / Z: `0x0CA6CE` | `1x25` | `0.01 mm³/str` | Stock X-axis preserved (`[4500, 4700, 4900, 4910, 5000]`). Peak `8270 → 9750` (`97.50 mm³/str`), `3500`: `9150`, `4250`: `6800`, **`4500..4700 RPM = 5200` (`52.00 mm³` flat shelf)**, **`4900..5000 RPM = 0`**. |
+| **Cold-Start / Warm-Up Protection Limiter** | `0x0CA648` / X: `0x0CA64A` / Z: `0x0CA672` | `1x20` | `0.01 mm³/str` | **Restored 100% factory stock (`backup.FLS` `0x0CA648..0x0CA699` verbatim, `0` diffs)**; cold `4500 RPM` cut handled by `0x0CA5E0` SVRL. |
+| **Gross IQ Limiters (`EngPrt_trqNLim_CUR` & `Eng_trqSpd_CUR`)** | `0x0CA7E0` (X: `0x0CA7E2`, Z: `0x0CA814`) & `0x0CA2CE` (X: `0x0CA2D0`, Z: `0x0CA302`) | `1x25` (2×) | `0.1 mm³/str` | Stock X-axis preserved. Peak `877 → 1025` (`102.5 mm³/str`), `3500`: `965`, `4250`: `730`, **`4500..4700 RPM = 570` (`57.0 mm³` flat shelf)**, **`4900..5000 RPM = 0`**. |
 
-- **Complete Rev 3 Z-Curves:**
-  - `0x0CA6CE` (`0x0CA69A`): `[6368, 6368, 6368, 6368, 4800, 5310, 5880, 7300, 8800, 9450, 9650, 9750, 9750, 9750, 9750, 9500, 9150, 8650, 8000, 6800, 5200, 0, 0, 0, 0]`
-  - `0x0CA672` (`0x0CA648`): `[9179, 9179, 9179, 9179, 9179, 9179, 9179, 9168, 8695, 8650, 8440, 8385, 7920, 7320, 6650, 5860, 4798, 3817, 0, 0]` *(only last 2 cells `0`; all others stock)*
-  - `0x0CA814` & `0x0CA302`: `[687, 687, 687, 687, 530, 581, 638, 780, 930, 995, 1015, 1025, 1025, 1025, 1025, 1000, 965, 915, 850, 730, 570, 0, 0, 0, 0]`
+- **Complete Rev 4 Z-Curves:**
+  - `0x0CA5E0` (`EngPrt_nOvrSpd_C`): **`4500`** (`0x1194`)
+  - `0x0CA6CE` (`0x0CA69A`): `[6368, 6368, 6368, 6368, 4800, 5310, 5880, 7300, 8800, 9450, 9650, 9750, 9750, 9750, 9750, 9500, 9150, 8650, 8000, 6800, 5200, 5200, 0, 0, 0]`
+  - `0x0CA672` (`0x0CA648`): `[9179, 9179, 9179, 9179, 9179, 9179, 9179, 9168, 8695, 8650, 8440, 8385, 7920, 7320, 6650, 5860, 4798, 3817, 3093, 2000]` *(100% factory stock)*
+  - `0x0CA814` & `0x0CA302`: `[687, 687, 687, 687, 530, 581, 638, 780, 930, 995, 1015, 1025, 1025, 1025, 1025, 1000, 965, 915, 850, 730, 570, 570, 0, 0, 0]`
 
 ---
 
@@ -172,7 +179,7 @@ Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis i
 
 ---
 
-## 5. RPM Comparison & Physics / EOI Audit Table (Rev 3)
+## 5. RPM Comparison & Physics / EOI Audit Table (Rev 4)
 
 | RPM (`orig → mod`) | Main IQ Limiter (`0x0CA69A`, `0.01 mm³`) | Gross IQ Limiter (`0x0CA7E0`, `0.1 mm³`) | Boost Target Max (`mbar`) | Boost Lim Sea (`mbar`) | Rail Max (`0.1 bar`) | SOI (`°BTDC`) | EOI (`°ATDC`) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -184,7 +191,7 @@ Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis i
 | `3500 → 3500 RPM` | `7660 → 9150` | `816 → 965` | `1149 → 1350` | `1149 → 1370` | `16000 → 16500` | `16.2° → 17.7°` | `+12.6° → +15.8°` |
 | `4000 → 4000 RPM` | `6390 → 8000` | `689 → 850` | `966 → 1150` | `962 → 1170` | `16000 → 16500` | `17.5° → 18.8°` | `+9.6° → +14.8°` |
 | `4500 → 4500 RPM` | `3850 → 5200` | `435 → 570` | `667 → 820` (`52 mm³`: `760`) | `583 → 840` | `16000 → 16500` | `19.0° → 19.7°` | `-2.2° → +2.7°` |
-| `4700 → 4501 RPM` | `2610 → 0` | `311 → 0` | `464 → 464` | `371 → 371` | `16000 → 16500` | `—` | `—` |
+| `4700 → >4500 (SVRL)` | `2610 → 5200 (shelf)` / **Cut: `0 mm³`** | `311 → 570 (shelf)` / **Cut: `0 µs`** | `464 → 464` | `371 → 371` | `16000 → 16500` *(charged)* | `—` | `—` |
 
 ---
 
@@ -193,7 +200,7 @@ Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis i
 - **Injection Duration (`0x0E70B6`, `16x28`):** Factory calibrated up to `140 mm³/str` and `1800 bar` — preserved untouched (zero extrapolation).
 - **VGT Base Duty (`PCR_rCtlBas_MAP`, `0x0E9744..0x0EA00E`, `16x21`):** Preserved stock to prevent overboost spikes under closed-loop PID.
 - **Coolant Overheat Protection (`> 103 °C`, `0x0CA97A`, `16x16`):** Stock.
-- **Cold-Engine Warm-Up Curve (`< 70 °C`, `0x0CA648`, `750..4500 RPM`):** Stock (`4501 RPM` cut only).
+- **Cold-Engine Warm-Up Curve (`< 70 °C`, `0x0CA648`, `1x20`, `750..4900 RPM`):** **100% factory stock** (`0x0CA5E0 = 4500` handles cold over-rev protection cleanly).
 - **High Fuel-Temperature Protection (`>= 85 °C`, `0x0C7896` & `70..95 °C` Rail derating `0x0F08DA`):** Stock.
 - **Limp-Mode Limiter (`0x0CA77A`, `1x25`):** Stock.
 - **Rail Hardware Trip Ceilings (`0x0EF746 = 1720 bar`, `0x0EFA0A/16 = 1750 bar`):** Stock.
@@ -204,9 +211,10 @@ Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis i
 
 | Subsystem | Address / Code Evidence | Audit Result |
 | :--- | :--- | :--- |
+| **SVRL Hardcut (`EngPrt_nOvrSpd_C`)** | `0x0CA5E0 = 4500`, `MPC:0x03D888..0x03D8B0`, `FLS:0x8190E8..0x819114`, `0x0C73C4 = 0x03`, `MPC:0x04704C` | Bypasses `DrvFlt` (`0x0C6AE6`) and `CoEng` (`0x0C7492`) overrun damping to cut IQ to `0 mm³` / `0 µs` in one cycle while keeping rail charged and logging **0 DTCs**. |
 | **MAP Sensor (`BPSCD` / `P0108`)** | `0x0C7164`, `0x0C71F4 = 2300`, `MPC:0x02E574..0x02E7EC` | `2300` is the sensor-fault substitute value, not a fault limit; linearization reaches `3000 mbar` abs (`1350 mbar` gauge ≈ `2350 mbar` abs is safe). |
 | **Torque Monitoring (`OvRMon` / `P0606`)** | `0x0C0C7C` (`8192`), `MPC:0x0286B0..0x028740`, `0x0C1386` | Monitoring ceiling is `8192` (`100%`); `+8%` Driver's Wish does not trigger level-2 `P0606`/`P0607`. |
-| **Gear & Stationary Limiters (`Gbx`)** | `0x0CD544`, `FLS:0x81A7BC..0x81A930` | Gear curves (`1x15`) are fixed at `10000` (`100.00 mm³`); no hidden neutral limiter blocks `4500 RPM` popcorn. |
+| **Gear & Stationary Limiters (`Gbx`)** | `0x0CD544`, `FLS:0x81A7BC..0x81A930`, `0x0CA5E0` | Gear curves (`1x15`) are fixed at `10000` (`100.00 mm³`); `0x0CA5E0 = 4500 RPM` SVRL executes identically in neutral and all gears without damping. |
 | **Rail High-Pressure Trip (`P0088`)** | `0x0EF748=16800`, `0x0EF746=17200`, `0x0EFA0A/16=17500` | Target `1650 bar < SVRL 1660 bar < release 1680 bar < trip 1720/1750 bar`. |
 | **Duration & SOI Timing** | `0x0E70B6` (`140 mm³` / `1800 bar`), `0x0D0A56..` (`+0.7..2.0°`) | No duration extrapolation; `EOI <= +16.6° ATDC` across all full-load RPMs. |
 | **DPF Absence (`PFlt`)** | `0x000058..0x000464`, `0x0C8734..0x0C8C4C` | `PFlt` module and DPF DTCs do not exist in this build. |
@@ -216,7 +224,7 @@ Firmware (`MPC:0x03D8E0`) takes `min(...)` of active limiters, and the 1D axis i
 ## 8. Bosch EDC16C7-7.30 Checksum Verification & KTAG BDM Flashing
 
 1. **Firmware Checksum Proof (`backup.MPC` Disassembly):**
-   - **Bootloader `BlockCheck` (`MPC:0x0046B0` → `0x004430` `Sum32`):** Verifies Block 0 (`0x000000..0x03FFFF`), Block 1 (`0x040000..0x0BFFFF`), and Block 2 (`0x0C0000..0x0FDFFF`) as `0xFADECAFE + Sum32 == 0xCAFEAFFE`. In `_CHK.FLS`, the 32-bit Big-Endian checksum word at `0x0FDFFC..0x0FDFFF` was updated `0xEBC2078C → 0x46C78F0F`, passing all 3 blocks plus block chain links (`0x0FDF74 = 0x945432B1`, `0x0FDF78 = 0x676FF2A5`).
+   - **Bootloader `BlockCheck` (`MPC:0x0046B0` → `0x004430` `Sum32`):** Verifies Block 0 (`0x000000..0x03FFFF`), Block 1 (`0x040000..0x0BFFFF`), and Block 2 (`0x0C0000..0x0FDFFF`) as `0xFADECAFE + Sum32 == 0xCAFEAFFE`. In `_CHK.FLS`, the 32-bit Big-Endian checksum word at `0x0FDFFC..0x0FDFFF` was updated `0xEBC2078C → 0x28647D8F`, passing all 3 blocks plus block chain links (`0x0FDF74 = 0x945432B1`, `0x0FDF78 = 0x676FF2A5`).
    - **Runtime `MoCROM` Check (`MPC:0x026780..0x02679C`):** Sums `0x0C0BFC..0x0C0F13` (`0xCAFEAFFE`); our calibration starts at `0x0C10B2`, leaving `MoCROM` 100% factory stock.
    - **1024-bit RSA Signature (`0x0FDF7C..0x0FDFFB`):** Disassembly of `MPC:0x0078E4` / `0x003AFC` proves RSA verification runs **only during OBD KWP2000 flashing (`0x0038F8`)**, never during normal boot/operation. Therefore **`_CHK.FLS` MUST be flashed via KTAG BDM (never OBD).**
 2. **BDM Procedure:**

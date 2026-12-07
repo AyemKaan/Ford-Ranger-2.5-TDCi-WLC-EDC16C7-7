@@ -3,11 +3,11 @@
 [![ECU](https://img.shields.io/badge/ECU-Bosch_EDC16C7--7.30-0ea5e9?style=for-the-badge)](https://github.com/AyemKaan/Ford-Ranger-2.5-TDCi-WLC-EDC16C7-7)
 [![SW](https://img.shields.io/badge/SW-1037500027P382__v95-38bdf8?style=for-the-badge)](https://github.com/AyemKaan/Ford-Ranger-2.5-TDCi-WLC-EDC16C7-7)
 [![Stage 1+](https://img.shields.io/badge/Stage_1+-175--180_PS_%2F_400--410_Nm-22c55e?style=for-the-badge)](./TECHNICAL_REPORT.md)
-[![Popcorn](https://img.shields.io/badge/Popcorn_Hardcut-4500_RPM-f97316?style=for-the-badge)](./TECHNICAL_REPORT.md)
+[![Popcorn](https://img.shields.io/badge/Popcorn_SVRL-4500_RPM-f97316?style=for-the-badge)](./TECHNICAL_REPORT.md)
 [![EGR](https://img.shields.io/badge/EGR-OFF_%2B_DTCs_Masked-ef4444?style=for-the-badge)](./TECHNICAL_REPORT.md)
 [![Checksum](https://img.shields.io/badge/Checksum-0xCAFEAFFE_Verified-10b981?style=for-the-badge)](./TECHNICAL_REPORT.md)
 
-Firmware-audited **Rev 3** calibration package (**Stage 1+ ~175–180 PS / ~400–410 Nm**, **4500 RPM Vertical-Wall Popcorn Hardcut**, and **Overrun-Safe EGR Delete + OBD DTC Masking**) for the **2011 Ford Ranger 2.5 TDCi (`WL-C`)** equipped with **Bosch EDC16C7-7.30** (`MPC555/556` + `1 MB AM29BL802CB` External Flash).
+Firmware-audited **Rev 4** calibration package (**Stage 1+ ~175–180 PS / ~400–410 Nm**, **True Bosch EDC16 `SVRL` 4500 RPM Popcorn Hardcut**, and **Overrun-Safe EGR Delete + OBD DTC Masking**) for the **2011 Ford Ranger 2.5 TDCi (`WL-C`)** equipped with **Bosch EDC16C7-7.30** (`MPC555/556` + `1 MB AM29BL802CB` External Flash).
 
 All modified maps, limiters, scaling factors, DTC error classes, DSM Fault Identification (`FID`) links, End-of-Injection (`EOI`) combustion timing, and `BlockCheck` / `MoCROM` checksums were verified directly by disassembling the ECU's own PowerPC (`MPC` + `FLS`) machine code alongside cross-referenced Bosch EDC16 A2L definitions.
 
@@ -34,22 +34,23 @@ All modified maps, limiters, scaling factors, DTC error classes, DSM Fault Ident
 | :--- | :--- | :---: | :--- |
 | [`backup.FLS`](./backup.FLS) | Original factory KTAG BDM External Flash read | `1,048,576` B | `7867BE5D8218C8BF8F5D0B4B3CC34007091E75C36A867ACE04E6D89C79B2B851` |
 | [`backup.MPC`](./backup.MPC) | Original factory KTAG BDM internal `MPC555/556` read (reference for firmware disassembly) | `459,008` B | — |
-| [`Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS`](./Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS) | **Ready-to-flash KTAG BDM file (Rev 3, Checksum corrected `0x0FDFFC`: `0xEBC2078C -> 0x46C78F0F`)** | `1,048,576` B | `CA89BD565BC4096B4618556D75BEFC0A3B51472E7F688AB7C6881118D21A1A43` |
-| [`Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_NOCHK.FLS`](./Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_NOCHK.FLS) | Raw unchecksummed Rev 3 External Flash (for WinOLS / tool-based checksum tools) | `1,048,576` B | `5F768A41FB522F75697A368EEE026236635C49F41E64F78EB27D4DDB91F42D1C` |
+| [`Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS`](./Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS) | **Ready-to-flash KTAG BDM file (Rev 4, Checksum corrected `0x0FDFFC`: `0xEBC2078C -> 0x28647D8F`)** | `1,048,576` B | `8DE0D78E4ADAAFF97F2889AF420F01007AA7F74BE9B603D4753428FEF429A3A2` |
+| [`Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_NOCHK.FLS`](./Stage1Plus_Popcorn4500_EGRoff/Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_NOCHK.FLS) | Raw unchecksummed Rev 4 External Flash (for WinOLS / tool-based checksum tools) | `1,048,576` B | `7EF0A981DED5AD4828051D7E9A3BEE90E3C3474034FC9FDC97D5BEEFA6ACBCFE` |
 | [`TECHNICAL_REPORT.md`](./TECHNICAL_REPORT.md) | Complete engineering report, WinOLS addresses, PowerPC disassembly proofs & EOI/AFR audit | — | — |
 
 > **Privacy & Cleanliness Note:** Private EEPROM / PATS immobilizer / VIN data (`backup.EPR` and the combined `backup` container) and third-party DAMOS packs are intentionally excluded via `.gitignore`.
 
 ---
 
-## Calibration Summary (Rev 3)
+## Calibration Summary (Rev 4)
 
-- **Byte-Level Integrity:** `5,666` modified bytes total in `_CHK.FLS` (`5,662` calibration bytes + `4` checksum bytes at `0x0FDFFC..0x0FDFFF`, **0 stray bytes**). Executable code (`0x000000..0x0BFFFF`), calibration header + `MoCROM` (`0x0C0000..0x0C10B1`), checksum chain links + RSA signature (`0x0FDF70..0x0FDFFB`), and trailing `0xFF` padding (`0x0FE000..0x0FFFFF`) are **100% untouched**.
+- **Byte-Level Integrity:** `5,647` modified bytes total in `_CHK.FLS` (`5,643` calibration bytes + `4` checksum bytes at `0x0FDFFC..0x0FDFFF`, **0 stray bytes**). Executable code (`0x000000..0x0BFFFF`), calibration header + `MoCROM` (`0x0C0000..0x0C10B1`), checksum chain links + RSA signature (`0x0FDF70..0x0FDFFB`), and trailing `0xFF` padding (`0x0FE000..0x0FFFFF`) are **100% untouched**.
 - **Driver's Wish (`AccPed_trqEng_MAP`, `0x0C106E`, `16x16`):** Idle (`0..675 RPM`) and low/cruise pedal (`<= 55%`) left factory stock; `1000..5200 RPM` above `60%` pedal scaled progressively `+2%` to `+8%` (ceiling `122.0 mm³/str`).
-- **IQ Limiters & 4500 RPM Vertical Popcorn (`0x0CA69A`, `0x0CA7E0`, `0x0CA2CE`, `0x0CA5E2`):**
+- **True Bosch EDC16 `SVRL` 4500 RPM Popcorn & Flat Fuel Shelf (`0x0CA5E0`, `0x0CA69A`, `0x0CA7E0`, `0x0CA2CE`, `0x0CA5E2`):**
   - Peak net IQ raised from `82.70` to **`97.50 mm³/str`** (gross `102.5 mm³/str`, ceiling `0x0CA5E2` raised `100.00 -> 110.00 mm³/str`).
-  - Breakpoint wall tightened to `4500 -> 4501 RPM` (`52.00 -> 0.00 mm³/str` net; `57.0 -> 0.0 mm³/str` gross) for clean cut without hanging on interpolated mid-values.
-- **Cold-Engine Warm-Up Protection Restored (`0x0CA648`, `1x20`):** Verified in `MPC:0x03D8E8` / `FLS:0x823FC0` as the `< 70 °C` warm-up limiter (`750..4500 RPM` restored 100% to factory `91.79..38.17 mm³/str`; only `4501..4900 RPM = 0` kept).
+  - **Single Value Rev Limiter (`EngPrt_nOvrSpd_C`, `0x0CA5E0`):** Lowered `5100 -> 4500 RPM`. PowerPC disassembly (`MPC:0x03D888..0x03D8B0` -> `FLS:0x8190E8..0x819114` with `0x0C7388` bit 11 active and `CoEng_stShOffOvrSpd_C = 0x0C73C4 = 0x03` -> `MPC:0x04704C` / `0x047FE0`) proves this path completely bypasses `DrvFlt` comfort smoothing (`0x0C6AE6` / `0x0C6254 = 0x00`) and `CoEng` `+5.0 mm³` overrun delay (`0x0C7492`), zeroing fuel & injector duration in one cycle while keeping rail pressure charged, remaining fully reversible, and logging zero DTCs.
+  - **Flat `4500..4700 RPM` Shelf:** Stock X-axis preserved (`[4500, 4700, 4900, 4910, 5000]`) with a flat `52.00 mm³` net / `57.0 mm³` gross shelf across `4500..4700 RPM` (`4900..5000 RPM = 0` failsafe) so `DrvFlt` stays charged for instant `0 -> 52.00 mm³` recovery below `4500 RPM`.
+- **Cold-Engine Warm-Up Protection (`0x0CA648`, `1x20`):** Restored **100% factory stock** (`backup.FLS` `0x0CA648..0x0CA699` verbatim, `0` diffs); cold over-rev protection at `4500 RPM` is handled cleanly by `0x0CA5E0` (`SVRL`).
 - **Smoke / Lambda Limiters (`FlMng`, `0x0CBDBC` & `0x0CC8FA`, `16x29`):** Calibrated via exact firmware formula `IQ = (MAF * 690) / MapVal` to **`900–915`** (`λ ≈ 1.077–1.10`, `AFR >= 15.6`) for clean smoke-free Stage 1+ power while preserving any cells already richer from factory.
 - **Boost Control & `P2263` Spool-Lag Margin (`PCR`):**
   - `4× Boost Target` (`0x0EB6B4..`, `20x20`): `+0.20 bar` peak (`1150 -> 1350 mbar` gauge / `~2350 mbar` abs); `<= 1250 RPM` and low load untouched.
@@ -63,7 +64,7 @@ All modified maps, limiters, scaling factors, DTC error classes, DSM Fault Ident
 
 ---
 
-## Stock vs Rev 3 Comparison & EOI/AFR Audit
+## Stock vs Rev 4 Comparison & EOI/AFR Audit
 
 | RPM | Net IQ (`0.01 mm³`) | Gross IQ (`0.1 mm³`) | Boost Target Max (`mbar`) | Boost Lim Sea (`mbar`) | Rail Max (`0.1 bar`) | SOI (`°BTDC`) | EOI (`°ATDC`) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -75,7 +76,7 @@ All modified maps, limiters, scaling factors, DTC error classes, DSM Fault Ident
 | `3500` | `7660 -> 9150` | `816 -> 965` | `1149 -> 1350` | `1149 -> 1370` | `16000 -> 16500` | `16.2° -> 17.7°` | `+12.6° -> +15.8°` |
 | `4000` | `6390 -> 8000` | `689 -> 850` | `966 -> 1150` | `962 -> 1170` | `16000 -> 16500` | `17.5° -> 18.8°` | `+9.6° -> +14.8°` |
 | `4500` | `3850 -> 5200` | `435 -> 570` | `667 -> 820` (`52 mm³`: `760`) | `583 -> 840` | `16000 -> 16500` | `19.0° -> 19.7°` | `-2.2° -> +2.7°` |
-| `4700 -> 4501` | `2610 -> 0` | `311 -> 0` | `464 -> 464` | `371 -> 371` | `16000 -> 16500` | `—` | `—` |
+| `4700 / >4500 (SVRL)` | `2610 -> 5200` / **Cut: `0 mm³`** | `311 -> 570` / **Cut: `0 µs`** | `464 -> 464` | `371 -> 371` | `16000 -> 16500` *(charged)* | `—` | `—` |
 
 ---
 
