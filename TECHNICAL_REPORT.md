@@ -231,3 +231,6 @@ PowerPC disassembly of `DrvFlt` (`MPC:0x02D10C..0x02DC64`) and `CoEng` overrun l
    - Keep a secure backup of `backup`, `backup.MPC`, `backup.EPR`, and `backup.FLS`.
    - Write **External Flash (`ExtFlash` / `.FLS`) only**; never touch `MPC` or `EPR`.
    - Use `Ranger_2.5TDCi_1037500027_Stg1Plus_Popcorn4500_EGRoff_CHK.FLS`.
+
+---
+*Copyright (C) 2026 [Kaan Yıldırım (Ayem Kaan Yildirim)](https://kaanyildirim.com/) · [GitHub](https://github.com/AyemKaan/Ford-Ranger-2.5-TDCi-WLC-EDC16C7-7) · Licensed under GNU GPL-3.0 (Section 7(b) mandatory attribution — see `NOTICE`).*
